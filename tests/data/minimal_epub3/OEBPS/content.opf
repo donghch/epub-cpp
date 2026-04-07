@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package version="3.0" xml:lang="en" xmlns="http://www.idpf.org/2007/opf" unique-identifier="book-id">
+    <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <dc:title>Minimal EPUB 3</dc:title>
+        <dc:creator>Test Author</dc:creator>
+        <dc:identifier id="book-id">urn:uuid:test-minimal-001</dc:identifier>
+        <dc:language>en</dc:language>
+        <meta property="dcterms:modified">2024-01-01T00:00:00Z</meta>
+    </metadata>
+    <manifest>
+        <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+        <item id="chapter1" href="chapter1.xhtml" media-type="application/xhtml+xml"/>
+        <item id="chapter2" href="chapter2.xhtml" media-type="application/xhtml+xml"/>
+        <item id="css" href="style.css" media-type="text/css"/>
+    </manifest>
+    <spine>
+        <itemref idref="chapter1"/>
+        <itemref idref="chapter2"/>
+    </spine>
+</package>

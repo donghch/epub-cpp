@@ -1,0 +1,150 @@
+---
+# LLVM Style with C++ Customizations
+BasedOnStyle: LLVM
+
+# Language
+Language: Cpp
+Standard: c++20
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+IndentCaseLabels: false
+IndentPPDirectives: None
+IndentExternBlock: AfterExternBlock
+IndentRequires: true
+
+# Line Length
+ColumnLimit: 100
+
+# Line Breaks
+BreakBeforeBraces: Attach
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+BreakConstructorInitializers: BeforeColon
+BreakInheritanceList: BeforeColon
+BreakStringLiterals: true
+BreakBeforeConceptDeclarations: true
+
+# Alignment
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignEscapedNewlines: Right
+AlignOperands: true
+AlignTrailingComments: true
+
+# Spacing
+SpaceAfterCStyleCast: false
+SpaceAfterLogicalNot: false
+SpaceAfterTemplateKeyword: true
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeCpp11BracedList: false
+SpaceBeforeCtorInitializerColon: true
+SpaceBeforeInheritanceColon: true
+SpaceBeforeParens: ControlStatements
+SpaceBeforeRangeBasedForLoopColon: true
+SpaceBeforeSquareBrackets: false
+SpaceInEmptyBlock: false
+SpaceInEmptyParentheses: false
+SpacesBeforeTrailingComments: 2
+SpacesInAngles: false
+SpacesInCStyleCastParentheses: false
+SpacesInConditionalStatement: false
+SpacesInContainerLiterals: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+
+# Pointers and References
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Functions
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Classes
+AccessModifierOffset: -4
+EmptyLineBeforeAccessModifier: LogicalBlock
+EmptyLineAfterAccessModifier: false
+
+# Namespaces
+NamespaceIndentation: None
+CompactNamespaces: false
+FixNamespaceComments: true
+
+# Includes
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex:           '^<gtest/.*>'
+    Priority:        1
+    SortPriority:    1
+  - Regex:           '^<zip\.h>'
+    Priority:        2
+    SortPriority:    2
+  - Regex:           '^<pugixml\.hpp>'
+    Priority:        2
+    SortPriority:    3
+  - Regex:           '^<gumbo\.h>'
+    Priority:        2
+    SortPriority:    4
+  - Regex:           '^<.*/.*>'
+    Priority:        3
+    SortPriority:    5
+  - Regex:           '^<[^/]*>'
+    Priority:        4
+    SortPriority:    6
+  - Regex:           '"epub_parser/.*"'
+    Priority:        5
+    SortPriority:    7
+  - Regex:           '".*"'
+    Priority:        6
+    SortPriority:    8
+
+# Sorting
+SortIncludes: true
+SortUsingDeclarations: true
+
+# Comments
+CommentPragmas: '^ IWYU pragma:'
+ReflowComments: true
+
+# Penalties
+PenaltyBreakAssignment: 2
+PenaltyBreakBeforeFirstCallParameter: 19
+PenaltyBreakComment: 300
+PenaltyBreakFirstLessLess: 120
+PenaltyBreakString: 1000
+PenaltyBreakTemplateDeclaration: 10
+PenaltyExcessCharacter: 1000000
+PenaltyReturnTypeOnItsOwnLine: 60
+PenaltyIndentedWhitespace: 0
+
+# Other
+AllowAllParametersOfDeclarationOnASingleLine: true
+AllowAllArgumentsOnASingleLine: true
+BinPackArguments: true
+BinPackParameters: true
+Cpp11BracedListStyle: true
+DeriveLineEnding: true
+DisableFormat: false
+ExperimentalAutoDetectBinPacking: false
+ForEachMacros: ['foreach', 'Q_FOREACH', 'BOOST_FOREACH']
+IncludeIsMainRegex: '(Test)?$'
+IncludeIsMainSourceRegex: ''
+InsertTrailingCommas: None
+KeepEmptyLinesAtTheStartOfBlocks: true
+MacroBlockBegin: ''
+MacroBlockEnd: ''
+MaxEmptyLinesToKeep: 2
+ObjCBinPackProtocolList: Auto
+ObjCBlockIndentWidth: 2
+ObjCSpaceAfterProperty: false
+ObjCSpaceBeforeProtocolList: true
+QualifierAlignment: Leave
+SeparateDefinitionBlocks: Leave
+ShortNamespaceLines: 1
+UseCRLF: false
