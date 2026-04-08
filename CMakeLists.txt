@@ -23,10 +23,12 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 # =============================================================================
 # Build Options
 # =============================================================================
+option(EPUB_BUILD_STATIC "Build static library (.a)" ON)
+option(EPUB_BUILD_SHARED "Build shared library (.so/.dll)" OFF)
 option(EPUB_BUILD_TESTS "Build unit tests" ON)
 option(EPUB_ENABLE_SANITIZERS "Enable address/undefined behavior sanitizers" ON)
 option(EPUB_BUILD_EXAMPLES "Build example programs" ON)
-option(EPUB_BUILD_SHARED "Build shared library" OFF)
+option(EPUB_BUILD_LIBRARY_ONLY "Build only the library, skip tests and examples" OFF)
 
 # =============================================================================
 # Compiler Options (includes sanitizers and warnings)
@@ -65,12 +67,13 @@ set(EPUB_PARSER_HEADERS
     include/epub_parser/content/html_parser.h
 )
 
-# Create library target
+# Create library target (only one type at a time is supported)
 if(EPUB_BUILD_SHARED)
     add_library(epub-parser-lib SHARED ${EPUB_PARSER_SOURCES})
     target_compile_definitions(epub-parser-lib PRIVATE EPUB_PARSER_BUILD_SHARED)
 else()
     add_library(epub-parser-lib STATIC ${EPUB_PARSER_SOURCES})
+    set_target_properties(epub-parser-lib PROPERTIES OUTPUT_NAME epub-parser)
 endif()
 
 # Library target properties
@@ -100,7 +103,7 @@ set_target_properties(epub-parser-lib PROPERTIES
 # =============================================================================
 # Testing
 # =============================================================================
-if(EPUB_BUILD_TESTS)
+if(EPUB_BUILD_TESTS AND NOT EPUB_BUILD_LIBRARY_ONLY)
     enable_testing()
     add_subdirectory(tests)
 endif()
@@ -108,7 +111,7 @@ endif()
 # =============================================================================
 # Examples
 # =============================================================================
-if(EPUB_BUILD_EXAMPLES)
+if(EPUB_BUILD_EXAMPLES AND NOT EPUB_BUILD_LIBRARY_ONLY)
     add_subdirectory(examples)
 endif()
 
@@ -162,16 +165,18 @@ install(FILES
 # =============================================================================
 message(STATUS "")
 message(STATUS "EPUB Parser Configuration Summary:")
-message(STATUS "  Version:        ${PROJECT_VERSION}")
-message(STATUS "  C++ Standard:   ${CMAKE_CXX_STANDARD}")
-message(STATUS "  Build Type:     ${CMAKE_BUILD_TYPE}")
-message(STATUS "  Sanitizers:     ${EPUB_ENABLE_SANITIZERS}")
-message(STATUS "  Build Tests:    ${EPUB_BUILD_TESTS}")
-message(STATUS "  Build Examples: ${EPUB_BUILD_EXAMPLES}")
-message(STATUS "  Shared Library: ${EPUB_BUILD_SHARED}")
+message(STATUS "  Version:         ${PROJECT_VERSION}")
+message(STATUS "  C++ Standard:    ${CMAKE_CXX_STANDARD}")
+message(STATUS "  Build Type:      ${CMAKE_BUILD_TYPE}")
+message(STATUS "  Sanitizers:      ${EPUB_ENABLE_SANITIZERS}")
+message(STATUS "  Library Only:    ${EPUB_BUILD_LIBRARY_ONLY}")
+message(STATUS "  Build Static:    ${EPUB_BUILD_STATIC}")
+message(STATUS "  Build Shared:    ${EPUB_BUILD_SHARED}")
+message(STATUS "  Build Tests:     ${EPUB_BUILD_TESTS}")
+message(STATUS "  Build Examples:  ${EPUB_BUILD_EXAMPLES}")
 message(STATUS "")
 message(STATUS "Dependencies:")
 message(STATUS "  libzip:   ${LIBZIP_VERSION} (${LIBZIP_LIBRARIES})")
-message(STATUS "  pugixml:  ${PUGIXML_VERSION}")
+message(STATUS "  pugixml:  ${PugiXML_VERSION}")
 message(STATUS "  gumbo:    ${GUMBO_VERSION}")
 message(STATUS "")

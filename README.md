@@ -5,6 +5,7 @@ A modern C++20 library for parsing EPUB 3.3 documents following W3C specificatio
 ## Features
 
 - **EPUB 3.3 Compliant**: Follows W3C EPUB 3.3 specification
+- **W3C Conformance Tested**: 197 integration tests against official EPUB 3.3 test suite
 - **Layered Architecture**:
   - **Container Layer** (libzip): ZIP archive handling, mimetype validation
   - **Structure Layer** (pugixml): OPF parsing, manifest, spine
@@ -47,18 +48,38 @@ ctest --output-on-failure
 ```bash
 cmake .. \
   -DCMAKE_BUILD_TYPE=Release \
+  -DEPUB_BUILD_STATIC=ON \
+  -DEPUB_BUILD_SHARED=OFF \
   -DEPUB_BUILD_TESTS=ON \
   -DEPUB_BUILD_EXAMPLES=ON \
-  -DEPUB_ENABLE_SANITIZERS=ON \
-  -DEPUB_BUILD_SHARED=OFF
+  -DEPUB_BUILD_LIBRARY_ONLY=OFF \
+  -DEPUB_ENABLE_SANITIZERS=ON
 ```
 
 | Option | Default | Description |
 |--------|---------|-------------|
+| `EPUB_BUILD_STATIC` | ON | Build static library (.a) |
+| `EPUB_BUILD_SHARED` | OFF | Build shared library (.so/.dll) |
 | `EPUB_BUILD_TESTS` | ON | Build unit tests |
 | `EPUB_BUILD_EXAMPLES` | ON | Build example programs |
+| `EPUB_BUILD_LIBRARY_ONLY` | OFF | Build only library (skip tests/examples) |
 | `EPUB_ENABLE_SANITIZERS` | ON | Enable AddressSanitizer and UBSan |
-| `EPUB_BUILD_SHARED` | OFF | Build shared library instead of static |
+
+### Build Types
+
+```bash
+# Default: Static library + tests + examples (full development build)
+cmake -B build
+
+# Library only (fast, for integration)
+cmake -B build -DEPUB_BUILD_LIBRARY_ONLY=ON
+
+# Static + Shared library
+cmake -B build -DEPUB_BUILD_SHARED=ON
+
+# Release build with sanitizers disabled (faster runtime)
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DEPUB_ENABLE_SANITIZERS=OFF
+```
 
 ### Installing
 
@@ -80,20 +101,21 @@ This installs:
 #include <iostream>
 
 int main() {
-    // Parse an EPUB file
-    auto result = epub::parser::parse_epub("mybook.epub");
+    // Create document and parse
+    epub::parser::EPUBDocument doc("mybook.epub");
     
-    if (!result.has_value()) {
-        std::cerr << "Error: " << result.error().to_string() << std::endl;
+    if (auto err = doc.parse(); !err.ok()) {
+        std::cerr << "Parse failed: " << err.to_string() << std::endl;
         return 1;
     }
     
-    const auto& doc = result.value();
+    // Access package document
     const auto& pkg = doc.package();
     
-    // Access metadata
+    // Get metadata (returns empty string if not found)
     std::cout << "Title: " << pkg.title() << std::endl;
     std::cout << "Language: " << pkg.language() << std::endl;
+    std::cout << "Version: " << doc.version() << std::endl;
     
     // Get reading order (spine items)
     for (const auto& item : doc.get_reading_order()) {
@@ -104,18 +126,21 @@ int main() {
 }
 ```
 
-### Using EPUBDocument Directly
+### Using the Convenience Function
 
 ```cpp
 #include <epub_parser/epub_document.h>
 
-epub::parser::EPUBDocument doc("mybook.epub");
-if (auto err = doc.parse(); !err.ok()) {
-    std::cerr << "Parse failed: " << err.to_string() << std::endl;
+// Parse with Result<T> pattern
+auto result = epub::parser::parse_epub("mybook.epub");
+if (!result) {
+    const auto& err = result.error();
+    std::cerr << "Error: " << err.to_string() << std::endl;
     return 1;
 }
 
-std::cout << "Version: " << doc.version() << std::endl;
+// Work with parsed document
+const auto& doc = result.value();
 std::cout << "Is EPUB 3: " << (doc.is_epub3() ? "yes" : "no") << std::endl;
 ```
 
@@ -174,20 +199,93 @@ if (auto toc = doc.get_table_of_contents()) {
 }
 ```
 
-## Using in Your CMake Project
+## Integrating into Your CMake Project
 
-### As a Subdirectory
+### Option 1: FetchContent (No Manual Installation)
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    epub-parser
+    GIT_REPOSITORY https://github.com/your-repo/epub-parser.git
+    GIT_TAG v1.0.0
+)
+FetchContent_MakeAvailable(epub-parser)
+
+# Your executable
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE epub-parser-lib)
+```
+
+### Option 2: Git Submodule
+
+```bash
+git submodule add https://github.com/your-repo/epub-parser.git third_party/epub-parser
+```
 
 ```cmake
 add_subdirectory(third_party/epub-parser)
-target_link_libraries(your_target PRIVATE epub-parser-lib)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE epub-parser-lib)
 ```
 
-### As an Installed Package
+### Option 3: Installed Package
+
+```bash
+# Install the library
+cmake --install build --prefix /usr/local
+```
 
 ```cmake
 find_package(epub-parser REQUIRED)
-target_link_libraries(your_target PRIVATE EPubParser::epub-parser-lib)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE EPubParser::epub-parser-lib)
+```
+
+### Option 4: Manual Integration (Copy Library)
+
+Build the static library:
+
+```bash
+cmake -B build -DEPUB_BUILD_LIBRARY_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake --install build --prefix /path/to/your/project/deps
+```
+
+Your project's CMakeLists.txt:
+
+```cmake
+find_package(epub-parser REQUIRED)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE epub-parser-lib)
+
+# Link order matters - put dependencies after the library
+target_link_libraries(my_app PRIVATE
+    epub-parser-lib
+    zip
+    pugixml
+    gumbo
+    pthread
+)
+```
+
+### Option 5: Plain Makefile (No CMake)
+
+```bash
+# Build library
+cmake -B build -DEPUB_BUILD_LIBRARY_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake --install build --prefix /usr/local
+
+# Compile your program
+g++ -std=c++20 -I/usr/local/include \
+    main.cpp \
+    -L/usr/local/lib \
+    -lepub-parser \
+    -lzip -lpugixml -lgumbo -lpthread \
+    -o my_app
+
+# Run (may need to set LD_LIBRARY_PATH)
+LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH ./my_app
 ```
 
 ## Error Handling
@@ -239,6 +337,9 @@ epub-parser/
 │       └── html_parser.h
 ├── src/                     # Implementation
 ├── tests/                   # Unit tests
+│   ├── epub_tests.cpp       # W3C EPUB conformance tests (197 tests)
+│   └── data/epub-tests/     # EPUB test files (~198 files)
+├── epub-tests/               # W3C EPUB test suite (submodule)
 ├── examples/                # Example programs
 └── cmake/                   # CMake modules
 ```
@@ -290,6 +391,67 @@ cmake --build .
 
 ## Development
 
+### Setting Up Tests
+
+The test suite includes 197 W3C EPUB 3 conformance tests from the official [EPUB 3.3 Test Suite](https://github.com/w3c/epub-tests).
+
+#### 1. Clone the W3C EPUB Test Suite
+
+```bash
+# Inside your epub-parser-cpp directory
+git submodule update --init --recursive
+# Or clone separately:
+git clone --recurse-submodules https://github.com/w3c/epub-tests.git epub-tests
+```
+
+#### 2. Generate EPUB Test Files
+
+The W3C test suite contains unpacked test directories. Generate packaged EPUBs:
+
+```bash
+cd epub-tests/tests
+
+# Generate all EPUB files (creates .epub files from directories)
+./generateEpubs.sh
+
+# This creates ~198 EPUB test files in epub-tests/tests/*.epub
+```
+
+#### 3. Copy EPUB Files to Test Data Directory
+
+```bash
+# Create test data directory if needed
+mkdir -p tests/data/epub-tests
+
+# Copy generated EPUB files
+cp epub-tests/tests/*.epub tests/data/epub-tests/
+
+# Verify count (should be ~198 files)
+ls tests/data/epub-tests/ | wc -l
+```
+
+#### 4. Build and Run Tests
+
+```bash
+# Configure with tests enabled
+cmake -B build -DEPUB_BUILD_TESTS=ON
+
+# Build
+cmake --build build -j$(nproc)
+
+# Run all tests
+ctest --output-on-failure
+
+# Or run directly
+./build/bin/epub-parser-tests
+
+# Run only EPUB integration tests
+./build/bin/epub-parser-tests --gtest_filter=EPUBTestsTest.*
+
+# Run a specific test
+./build/bin/epub-parser-tests --gtest_filter=EPUBTestsTest.cnt_css_fonts_ot_ParseSucceeds
+```
+
 ### Running Tests
 
 ```bash
@@ -301,6 +463,9 @@ ctest --output-on-failure
 
 # Run specific test
 ./bin/epub-parser-tests --gtest_filter=OPFParserTest.ParsesValidOPF3
+
+# List all available tests
+./bin/epub-parser-tests --gtest_list_tests
 ```
 
 ### Code Formatting

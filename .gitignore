@@ -1,2 +1,6 @@
 third_party
 build
+.tmp
+build
+Testing
+epub-tests

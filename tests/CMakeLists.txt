@@ -14,6 +14,7 @@ set(TEST_SOURCES
     structure/test_package_document.cpp
     content/test_html_parser.cpp
     test_epub_document.cpp
+    epub_tests.cpp
 )
 
 add_executable(epub-parser-tests ${TEST_SOURCES})
@@ -28,6 +29,7 @@ target_link_libraries(epub-parser-tests
 # Define test data directory
 target_compile_definitions(epub-parser-tests PRIVATE
     TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
+    EPUB_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/epub-tests"
 )
 
 # Apply compiler warnings and sanitizers
